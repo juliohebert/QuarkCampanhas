@@ -217,35 +217,26 @@
       </button>
     </div>
 
-    <!-- painel de testes de tour guiado (Fase 2) -->
-    <div id="tour-panel" style="background:#f3eeff;border-bottom:1px solid #d9c9fb;padding:10px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:13px;color:#3a1a6b;">
-      <strong>Testes de tour guiado:</strong>
-      <button onclick="window.UserPulse.iniciarTour('conhecendo-a-agenda')" style="background:#6b38d4;color:#fff;border:0;border-radius:8px;padding:7px 16px;font-size:13px;font-weight:700;cursor:pointer;">
-        Iniciar tour: Conhecendo a Agenda (também inicia sozinho ao carregar a página)
+    <!-- painel de testes de campanha — validação local (campaigns-only) -->
+    <div id="campaign-test-panel" style="background:#eef6ff;border-bottom:1px solid #c2d9f8;padding:10px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:13px;color:#1a3a5c;">
+      <strong>Testes de campanha:</strong>
+      <button onclick="location.reload()" style="background:#0058be;color:#fff;border:0;border-radius:8px;padding:7px 16px;font-size:13px;font-weight:700;cursor:pointer;">
+        Recarregar widget (reload)
       </button>
-      <button onclick="window.UserPulse.iniciarTour('teste-elemento-ausente')" style="background:#fff;color:#6b38d4;border:1px solid #c9b6f5;border-radius:8px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;">
-        Iniciar tour: elemento ausente (1º passo deve falhar)
+      <button onclick="window.UserPulse.updateContext({ tela: 'home' })" style="background:#fff;color:#0058be;border:1px solid #b6d3f5;border-radius:8px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;">
+        updateContext → tela "home"
       </button>
-      <button onclick="window.UserPulse.iniciarTour('tour-demo-local')" style="background:#fff;color:#6b38d4;border:1px solid #c9b6f5;border-radius:8px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;">
-        Iniciar tour local (demo 3 passos)
+      <button onclick="window.UserPulse.updateContext({ tela: 'agenda' })" style="background:#fff;color:#0058be;border:1px solid #b6d3f5;border-radius:8px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;">
+        updateContext → tela "agenda"
       </button>
-      <span style="color:#5b3d99;">
-        Para testar "Ação ao clicar em Próximo" (admin → passo do tour): aponte um passo para
-        <code style="background:#fff;border:1px solid #c9b6f5;border-radius:4px;padding:1px 6px;font-family:monospace;">botao-abrir-painel-lento</code>
-        com "Clicar no elemento destacado e avançar", e o passo seguinte para
-        <code style="background:#fff;border:1px solid #c9b6f5;border-radius:4px;padding:1px 6px;font-family:monospace;">campo-painel-lento</code>
-        (painel abaixo, aparece ~1.5s depois — o widget deve mostrar "Aguardando próximo elemento..." nesse intervalo).
+      <button onclick="localStorage.clear(); sessionStorage.clear(); alert('localStorage e sessionStorage limpos. Recarregue a página para reavaliar as campanhas.');" style="background:#fff;color:#b42318;border:1px solid #f3b6ae;border-radius:8px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;">
+        Limpar localStorage/sessionStorage
+      </button>
+      <span style="width:100%;color:#3a5a80;font-size:12px;">
+        <strong>Como validar:</strong> (1) recarregue para ver a campanha da tela atual abrir automaticamente ·
+        (2) use "Simular evento" abaixo para gatilho por evento · (3) troque de tela com updateContext e confirme reavaliação sem reload ·
+        (4) limpe o storage entre execuções para forçar reexibição de campanhas já vistas.
       </span>
-      <div style="width:100%;margin-top:4px;padding-top:10px;border-top:1px dashed #d9c9fb;color:#5b3d99;">
-        <strong>Tour local de exemplo</strong> — crie em <code style="background:#fff;border:1px solid #c9b6f5;border-radius:4px;padding:1px 6px;font-family:monospace;">/tours/novo</code>
-        com o slug <code style="background:#fff;border:1px solid #c9b6f5;border-radius:4px;padding:1px 6px;font-family:monospace;">tour-demo-local</code> e estes 3 passos
-        (o botão acima dispara por slug direto — sistema/tela do tour não importam pra esse teste):
-        <ol style="margin:6px 0 0 18px;">
-          <li>Alvo <code style="background:#fff;border:1px solid #c9b6f5;border-radius:4px;padding:1px 6px;font-family:monospace;">[data-cy="tour-demo-boas-vindas"]</code> — título "Bem-vindo ao painel", texto "Aqui você acompanha as principais informações do sistema."</li>
-          <li>Alvo <code style="background:#fff;border:1px solid #c9b6f5;border-radius:4px;padding:1px 6px;font-family:monospace;">[data-cy="tour-demo-busca"]</code> — título "Encontre registros rapidamente", texto "Use a busca para localizar informações importantes sem navegar por várias telas."</li>
-          <li>Alvo <code style="background:#fff;border:1px solid #c9b6f5;border-radius:4px;padding:1px 6px;font-family:monospace;">[data-cy="tour-demo-acao-principal"]</code> — título "Execute a ação principal", texto "Este botão representa a ação mais importante desta tela."</li>
-        </ol>
-      </div>
     </div>
 
     <!-- chrome do sistema simulado -->
@@ -369,80 +360,6 @@
         </div>
       </div>
 
-      <!-- painel de abertura lenta — só para testar o estado "Aguardando próximo
-           elemento..." do tour guiado (acao_ao_avancar = clicar_elemento). O
-           painel some/aparece com atraso proposital, simulando um elemento que
-           leva um tempo real para renderizar (ex.: dado carregado via API). -->
-      <div class="card" style="margin-top:16px;padding:18px 20px;">
-        <h2 style="font-size:15px;margin-bottom:4px;">Teste: aguardar próximo elemento</h2>
-        <p style="font-size:12px;color:#667085;margin-bottom:12px;">
-          O painel abaixo demora ~1.5s para aparecer depois do clique — use com "Clicar no elemento destacado e avançar".
-        </p>
-        <button class="btn btn-primary" data-cy="botao-abrir-painel-lento" onclick="document.getElementById('painel-lento').style.display='none';window.setTimeout(function(){document.getElementById('painel-lento').style.display='block'},1500)">
-          Abrir painel (aparece com atraso)
-        </button>
-        <button class="btn btn-secondary" style="margin-left:8px" onclick="document.getElementById('painel-lento').style.display='none'">
-          Resetar (esconder de novo)
-        </button>
-        <div id="painel-lento" style="display:none;margin-top:14px;">
-          <label style="display:block;font-size:12px;font-weight:600;color:#667085;margin-bottom:6px;">Resultado carregado</label>
-          <input type="text" class="search-input" style="width:280px;" placeholder="Apareceu depois do atraso" data-cy="campo-painel-lento" />
-        </div>
-      </div>
-
-      <!-- painel fake de "sistema cliente" simples — alvo do tour local de 3
-           passos (ver instruções no painel roxo "Testes de tour guiado" acima).
-           Independente do resto da página: não reaproveita nenhum data-cy
-           usado pelos testes de campanha/tour existentes. -->
-      <div class="card" style="margin-top:16px;padding:18px 20px;">
-        <h2 style="font-size:15px;margin-bottom:4px;">Demo: sistema cliente (tour local, 3 passos)</h2>
-        <p style="font-size:12px;color:#667085;margin-bottom:16px;">
-          Painel fake e independente da Agenda acima — só para testar o tour local de exemplo.
-        </p>
-
-        <div class="card" data-cy="tour-demo-boas-vindas" style="padding:16px 18px;margin-bottom:14px;background:#f8faff;">
-          <h3 style="font-size:14px;margin-bottom:4px;">Bem-vindo(a) de volta!</h3>
-          <p style="font-size:12.5px;color:#667085;">Aqui está um resumo rápido do que está acontecendo no seu painel hoje.</p>
-        </div>
-
-        <div class="toolbar">
-          <div class="toolbar-left">
-            <input class="search-input" type="text" placeholder="Buscar registros…" data-cy="tour-demo-busca" />
-          </div>
-          <div class="toolbar-right">
-            <button class="btn btn-primary" data-cy="tour-demo-acao-principal">+ Nova ação</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <table>
-            <thead>
-              <tr>
-                <th>Item</th>
-                <th>Categoria</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Registro 001</td>
-                <td>Geral</td>
-                <td><span class="badge badge-green">Ativo</span></td>
-              </tr>
-              <tr>
-                <td>Registro 002</td>
-                <td>Financeiro</td>
-                <td><span class="badge badge-yellow">Pendente</span></td>
-              </tr>
-              <tr>
-                <td>Registro 003</td>
-                <td>Suporte</td>
-                <td><span class="badge badge-gray">Arquivado</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
     </main>
 
     <!-- UserPulse embed ──────────────────────────────────────────────── -->
@@ -493,15 +410,6 @@
       Estado:           "RN",
       Perfil:           "PROFISSIONAL_SAUDE",
     });
-
-    // Suporte ao botão "Abrir test-embed" do admin (preview de tour guiado):
-    // ?tour=<slug> inicia o tour manualmente assim que o widget estiver pronto.
-    // window.UserPulse.iniciarTour() enfileira a chamada normalmente caso o
-    // widget.js ainda não tenha carregado.
-    (function () {
-      var tourSlug = new URLSearchParams(window.location.search).get('tour');
-      if (tourSlug) window.UserPulse.iniciarTour(tourSlug);
-    })();
     </script>
   </body>
 </html>
