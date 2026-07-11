@@ -17,7 +17,7 @@ interface SegCampanha {
   segmentar_estados: string[]
 }
 
-function passaSegmentacao(campanha: SegCampanha, ctx: SegCtx): boolean {
+export function passaSegmentacao(campanha: SegCampanha, ctx: SegCtx): boolean {
   const check = (lista: string[], valor?: string) => {
     if (lista.length === 0) return true
     if (!valor) return false
@@ -32,11 +32,52 @@ function passaSegmentacao(campanha: SegCampanha, ctx: SegCtx): boolean {
   )
 }
 
-function isAlwaysShowUser(usuarioId?: string): boolean {
+export function isAlwaysShowUser(
+  usuarioId?: string,
+  raw = process.env.USERPULSE_ALWAYS_SHOW_USER_IDS || ''
+): boolean {
   if (!usuarioId) return false
-  const raw = process.env.USERPULSE_ALWAYS_SHOW_USER_IDS || ''
   if (!raw.trim()) return false
   return raw.split(',').map(s => s.trim()).filter(Boolean).includes(usuarioId)
+}
+
+export function campanhaElegivelPorBloqueios(
+  alwaysShow: boolean,
+  conclusaoBloqueada: boolean,
+  historicoBloqueado: boolean
+): boolean {
+  if (conclusaoBloqueada) return false
+  if (alwaysShow) return true
+  return !historicoBloqueado
+}
+
+type FeedbackBasicoResult =
+  | { valido: true; nota: number }
+  | { valido: false; erro: string }
+
+export function validarFeedbackBasico(input: {
+  campanha_id?: unknown
+  usuario_id?: unknown
+  nota?: unknown
+}): FeedbackBasicoResult {
+  if (!input.campanha_id) return { valido: false, erro: 'campanha_id é obrigatório.' }
+  if (!input.usuario_id) return { valido: false, erro: 'usuario_id é obrigatório.' }
+  if (input.nota === undefined || input.nota === null) {
+    return { valido: false, erro: 'nota é obrigatória.' }
+  }
+
+  const nota = Number(input.nota)
+  if (!Number.isInteger(nota) || nota < 0 || nota > 10) {
+    return { valido: false, erro: 'nota deve ser um inteiro entre 0 e 10.' }
+  }
+  return { valido: true, nota }
+}
+
+export function validarObservacaoFeedback(observacaoObrigatoria: boolean, observacao: unknown): string | null {
+  if (observacaoObrigatoria && !observacao?.toString().trim()) {
+    return 'Observação é obrigatória para esta campanha.'
+  }
+  return null
 }
 
 type HistoricoResult =
@@ -186,13 +227,13 @@ async function verificarConclusaoGlobal(
     orderBy: { criado_em: 'desc' },
   })
   for (const ev of eventos) {
-    const ok = (
-      (campanha.segmentar_cliente_ids.length === 0 || (ev.cliente_id !== null && campanha.segmentar_cliente_ids.includes(ev.cliente_id))) &&
-      (campanha.segmentar_unidade_ids.length === 0 || (ev.unidade_id !== null && campanha.segmentar_unidade_ids.includes(ev.unidade_id))) &&
-      (campanha.segmentar_perfis.length === 0 || (ev.perfil !== null && campanha.segmentar_perfis.includes(ev.perfil))) &&
-      (campanha.segmentar_usuario_tipos.length === 0 || (ev.usuario_tipo !== null && campanha.segmentar_usuario_tipos.includes(ev.usuario_tipo))) &&
-      (campanha.segmentar_estados.length === 0 || (ev.estado !== null && campanha.segmentar_estados.includes(ev.estado)))
-    )
+    const ok = passaSegmentacao(campanha, {
+      cliente_id: ev.cliente_id ?? undefined,
+      unidade_id: ev.unidade_id ?? undefined,
+      perfil: ev.perfil ?? undefined,
+      usuario_tipo: ev.usuario_tipo ?? undefined,
+      estado: ev.estado ?? undefined,
+    })
     if (ok) return { bloqueado: true, eventoEm: ev.criado_em }
   }
   return { bloqueado: false }
@@ -253,14 +294,14 @@ export async function buscarCampanha(req: Request, res: Response) {
     // Conclusao check always applies — not bypassed by always-show
     if (usuario_id && campanha.encerrar_apos_evento && campanha.evento_conclusao) {
       const conclusao = await verificarConclusaoGlobal(campanha, String(usuario_id))
-      if (conclusao.bloqueado) {
+      if (!campanhaElegivelPorBloqueios(alwaysShow, conclusao.bloqueado, false)) {
         return res.status(404).json({ erro: 'Usuário já realizou o evento de conclusão desta campanha.' })
       }
     }
 
     if (usuario_id && !alwaysShow) {
       const resultado = await verificarHistorico(campanha, String(usuario_id), agora)
-      if (resultado.bloqueado) {
+      if (resultado.bloqueado && !campanhaElegivelPorBloqueios(alwaysShow, false, true)) {
         return res.status(404).json({ erro: resultado.motivo })
       }
     }
@@ -335,7 +376,7 @@ export async function buscarCandidatas(req: Request, res: Response) {
     for (const campanha of segmentadas) {
       if (campanha.encerrar_apos_evento && campanha.evento_conclusao) {
         const conclusao = await verificarConclusaoGlobal(campanha, uidStr)
-        if (conclusao.bloqueado) continue
+        if (!campanhaElegivelPorBloqueios(alwaysShow, conclusao.bloqueado, false)) continue
       }
       semConclusao.push(campanha)
     }
@@ -348,7 +389,7 @@ export async function buscarCandidatas(req: Request, res: Response) {
     const elegiveis: typeof segmentadas = []
     for (const campanha of semConclusao) {
       const resultado = await verificarHistorico(campanha, uidStr, agora)
-      if (!resultado.bloqueado) {
+      if (campanhaElegivelPorBloqueios(alwaysShow, false, resultado.bloqueado)) {
         elegiveis.push(campanha)
       }
     }
@@ -433,31 +474,17 @@ export async function registrarFeedback(req: Request, res: Response) {
       sistema, tela, navegador, dispositivo, contexto,
     } = req.body
 
-    if (!campanha_id) {
-      return res.status(400).json({ erro: 'campanha_id é obrigatório.' })
-    }
-
-    if (!usuario_id) {
-      return res.status(400).json({ erro: 'usuario_id é obrigatório.' })
-    }
-
-    if (nota === undefined || nota === null) {
-      return res.status(400).json({ erro: 'nota é obrigatória.' })
-    }
-
-    const notaNum = Number(nota)
-    if (!Number.isInteger(notaNum) || notaNum < 0 || notaNum > 10) {
-      return res.status(400).json({ erro: 'nota deve ser um inteiro entre 0 e 10.' })
-    }
+    const validacaoBasica = validarFeedbackBasico({ campanha_id, usuario_id, nota })
+    if (!validacaoBasica.valido) return res.status(400).json({ erro: validacaoBasica.erro })
+    const notaNum = validacaoBasica.nota
 
     const campanha = await prisma.campanha.findUnique({ where: { id: campanha_id } })
     if (!campanha) {
       return res.status(400).json({ erro: 'Campanha não encontrada.' })
     }
 
-    if (campanha.observacao_obrigatoria && !observacao?.toString().trim()) {
-      return res.status(400).json({ erro: 'Observação é obrigatória para esta campanha.' })
-    }
+    const erroObservacao = validarObservacaoFeedback(campanha.observacao_obrigatoria, observacao)
+    if (erroObservacao) return res.status(400).json({ erro: erroObservacao })
 
     const feedback = await prisma.feedback.create({
       data: {
