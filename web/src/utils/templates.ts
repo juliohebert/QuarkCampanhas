@@ -36,24 +36,6 @@ export const TEMPLATES: CampanhaTemplate[] = [
     },
   },
   {
-    id: 'release_note',
-    label: 'Release Note',
-    icon: 'update',
-    descricaoBreve: 'Detalhe melhorias da versão',
-    fields: {
-      tipo: 'melhoria',
-      titulo: 'Atualização v[x.x] — Confira as melhorias',
-      subtitulo: 'Veja o que foi corrigido e aprimorado',
-      descricao:
-        'Lançamos uma nova versão com melhorias importantes:\n\n• [Melhoria 1]\n• [Melhoria 2]\n• [Correção de bug]\n\nObrigado pelo feedback que tornou tudo isso possível.',
-      texto_botao: 'Ver release notes',
-      url_botao: '',
-      pergunta_feedback: 'Essa atualização atendeu suas expectativas?',
-      feedback_habilitado: true,
-      categoria: 'Melhoria',
-    },
-  },
-  {
     id: 'comunicado',
     label: 'Comunicado',
     icon: 'campaign',
@@ -69,24 +51,6 @@ export const TEMPLATES: CampanhaTemplate[] = [
       pergunta_feedback: 'Você entendeu este comunicado?',
       feedback_habilitado: false,
       categoria: 'Comunicado',
-    },
-  },
-  {
-    id: 'treinamento',
-    label: 'Treinamento',
-    icon: 'school',
-    descricaoBreve: 'Capacite seus usuários',
-    fields: {
-      tipo: 'comunicado',
-      titulo: 'Treinamento: aprenda a usar [recurso]',
-      subtitulo: 'Material disponível para toda a equipe',
-      descricao:
-        'Preparamos um treinamento completo sobre [recurso].\n\nEm poucos minutos você estará pronto para aproveitar ao máximo. Acesse o material e tire suas dúvidas com a equipe.',
-      texto_botao: 'Acessar treinamento',
-      url_botao: '',
-      pergunta_feedback: 'O treinamento foi útil para você?',
-      feedback_habilitado: true,
-      categoria: 'Treinamento',
     },
   },
   {
