@@ -12,7 +12,7 @@ import { CampanhaQuickView } from './CampanhaQuickView'
 const PER_PAGE = 10
 const TIPOS = ['comunicado', 'melhoria', 'pesquisa']
 const STATUS_OPTIONS = ['ativa', 'inativa', 'agendada', 'encerrada']
-const CATEGORIAS = ['Novidade', 'Melhoria', 'Treinamento', 'Pesquisa', 'Comunicado', 'Obrigatório']
+const CATEGORIAS = ['Novidade', 'Comunicado', 'Pesquisa']
 
 // Versão discreta do StatusBadge — ponto + texto em vez de pill preenchida,
 // pra não competir visualmente com o ToggleSwitch (mesma info, apresentação mais leve).

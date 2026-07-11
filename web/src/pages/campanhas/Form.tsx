@@ -10,7 +10,7 @@ import { TEMPLATES } from '../../utils/templates'
 import { DestinoCampanha } from '../../components/campanhas/DestinoCampanha'
 
 const TIPOS = ['comunicado', 'melhoria', 'pesquisa']
-const CATEGORIAS = ['Novidade', 'Melhoria', 'Treinamento', 'Pesquisa', 'Comunicado', 'Obrigatório']
+const CATEGORIAS = ['Novidade', 'Comunicado', 'Pesquisa']
 
 const POLITICA_REEXIBICAO_LABEL: Record<string, string> = {
   uma_vez_apos_visualizacao: 'Uma vez após visualização',
