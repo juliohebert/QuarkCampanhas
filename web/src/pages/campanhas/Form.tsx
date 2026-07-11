@@ -700,9 +700,6 @@ export function CampanhaForm() {
                     <p className="text-label-md font-bold text-on-surface uppercase tracking-wider mb-1">Exibição</p>
                     {[
                       { value: 'modal_automatica', label: 'Modal automática', disabled: false },
-                      { value: 'botao_flutuante', label: 'Botão flutuante', disabled: true },
-                      { value: 'banner', label: 'Banner', disabled: true },
-                      { value: 'toast', label: 'Toast', disabled: true },
                     ].map(opt => (
                       <label key={opt.value} className={`flex items-center gap-2 text-body-md ${opt.disabled ? 'text-outline cursor-not-allowed opacity-60' : 'text-on-surface cursor-pointer'}`}>
                         <input type="radio" name="modo_exibicao" value={opt.value} checked={form.modo_exibicao === opt.value} disabled={opt.disabled} onChange={e => set('modo_exibicao', e.target.value)} className="text-primary focus:ring-primary" />
