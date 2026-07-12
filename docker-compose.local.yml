@@ -1,0 +1,22 @@
+name: quarkcampanhas-local
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: quarkcampanhas-postgres
+    environment:
+      POSTGRES_DB: userpulse
+      POSTGRES_USER: userpulse
+      POSTGRES_PASSWORD: userpulse
+    ports:
+      - "5433:5432"
+    volumes:
+      - quarkcampanhas-postgres-local-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U userpulse -d userpulse"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  quarkcampanhas-postgres-local-data:
